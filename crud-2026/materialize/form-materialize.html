@@ -1,0 +1,93 @@
+
+
+<div class="row">
+    <div class="col s12">This div is 12-columns wide on all screen sizes</div>
+    <div class="col s6">6-columns (one-half)</div>
+    <div class="col s6">6-columns (one-half)</div>
+</div>
+
+<div class="divider"></div>
+<div class="section">
+    <h5>Section 1</h5>
+    <p>Stuff</p>
+</div>
+<div class="divider"></div>
+<div class="row">
+      <div class="col s4">
+        <!-- Promo Content 1 goes here -->
+      </div>
+      <div class="col s4">
+        <!-- Promo Content 2 goes here -->
+      </div>
+      <div class="col s4">
+        <!-- Promo Content 3 goes here -->
+      </div>
+</div>
+
+
+<!-- Title and breadcrumb -->
+<!-- ============================================================== -->
+<div class="page-titles">
+    <div class="d-flex align-items-center">
+        <h5 class="font-medium m-b-0">Form Layouts</h5>
+        <div class="custom-breadcrumb ml-auto">
+            <a href="#!" class="breadcrumb">Home</a>
+            <a href="#!" class="breadcrumb">Form Layouts</a>
+        </div>
+    </div>
+</div>
+<!-- ============================================================== -->
+
+<!-- Formulario -->
+<div class="card">
+    <div class="card-content">
+        <h5 class="card-title activator">Form validation<i class="material-icons right tooltipped" data-position="left" data-delay="50" data-tooltip="Get Code">more_vert</i></h5>
+        <form class="formValidate" id="formValidate" method="get" action="" autocomplete="off" >
+            <div class="success-alert-bar p-15 m-b-20 green white-text">
+                Thanks for submitting the form.
+            </div>
+            <div class="error-alert-bar p-15 m-b-20 red white-text">
+                Please fill out all the required inputs.
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <i class="material-icons prefix">account_circle</i>
+                    <input id="uname" name="uname" type="text" data-error=".errorTxt1">
+                    <label for="uname">Name *</label>
+                    <div class="errorTxt1"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <i class="material-icons prefix">email</i>
+                    <label for="cemail">Email *</label>
+                    <input id="cemail" type="email" name="cemail" data-error=".errorTxt2">
+                    <div class="errorTxt2"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <i class="material-icons prefix">lock_outline</i>
+                    <label for="pwd">Password *</label>
+                    <input id="pwd" type="password" name="password" data-error=".errorTxt3">
+                    <div class="errorTxt3"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <i class="material-icons prefix">question_answer</i>
+                    <textarea id="ccomment" name="ccomment" class="materialize-textarea validate" data-error=".errorTxt7"></textarea>
+                    <label for="ccomment">Message *</label>
+                    <div class="errorTxt7"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="input-field col s12">
+                    <button class="btn cyan waves-effect waves-light right submit" type="submit" name="action">Submit
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
