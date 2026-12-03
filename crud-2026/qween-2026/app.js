@@ -168,17 +168,11 @@ function apiCall( action , options = {} ) {
                 resolve(response);
             },
             error: function(xhr, status, error) {
-                let errorMsg = 'Error desconocido en el servidor';
-                if (xhr.responseJSON && xhr.responseJSON.msg && xhr.responseJSON.msg.texto) {
-                    errorMsg = xhr.responseJSON.msg.texto;
-                } else if (xhr.responseJSON && xhr.responseJSON.message) {
-                    errorMsg = xhr.responseJSON.message;
-                } else if (xhr.responseText) {
-                    errorMsg = xhr.responseText;
-                } else {
-                    errorMsg = error || xhr.statusText;
-                }
-                reject(new Error(errorMsg));
+                // 1. Mostrar la alerta al usuario inmediatamente (UI)
+                handleFail(xhr, status, error);
+                
+                // 2. Rechazar la promesa para que el 'await' sepa que falló y no continúe (Lógica)
+                reject({ xhr, status, error });
             }
         };
 
@@ -488,6 +482,18 @@ function anularRegistro(id) {
 }
 /* ------------------------------------------------------------- */
 /* ------------------------------------------------------------- */
+
+
+
+
+
+
+
+
+
+
+
+
 // ============================================================================
 // EVENT LISTENERS
 // ============================================================================
@@ -815,6 +821,112 @@ function initOrq(){
 }
 /* ------------------------------------------------------------- */
 /* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/* ------------------------------------------------------------- */
+/**
+ * Función genérica para mostrar alertas simples (Éxito, Info, Error)
+ */
+function mostrarAlerta(titulo, mensaje, tipo = 'info') {
+    const colores = {
+        success: '#26a69a', // Teal
+        error: '#f44336',   // Red
+        warning: '#ff9800', // Orange
+        info: '#2196f3'     // Blue
+    };
+
+    Swal.fire({
+        icon: tipo,
+        title: titulo,
+        text: typeof mensaje === 'string' ? mensaje : 'Ocurrió un error',
+        confirmButtonText: 'Entendido',
+        confirmButtonColor: colores[tipo] || colores.info,
+        timer: tipo === 'success' ? 3000 : null,
+        showConfirmButton: tipo !== 'success'
+    });
+}
+
+/**
+ * Muestra errores de validación en una lista elegante (Maneja tu formato exacto)
+ */
+function mostrarErroresValidacion(xhr) {
+    // Tu backend devuelve el array en "message", pero dejamos "errors" por compatibilidad
+    const errores = xhr.responseJSON?.message || xhr.responseJSON?.errors;
+
+    if (!errores || (Array.isArray(errores) && errores.length === 0)) {
+        mostrarAlerta('Error de validación', 'Datos inválidos o faltantes', 'warning');
+        return;
+    }
+
+    let htmlContent = '<ul style="text-align: left; margin: 10px 0 0 15px; padding: 0; list-style-type: disc; color: #444;">';
+    
+    // CASO 1: El backend devuelve un array de strings (TU CASO ACTUAL)
+    if (Array.isArray(errores)) {
+        errores.forEach(msg => {
+            htmlContent += `<li style="margin-bottom: 6px; font-size: 14px; line-height: 1.4;">${msg}</li>`;
+        });
+    } 
+    // CASO 2: El backend devuelve un objeto (Ej: { campo: ["error1"] })
+    else if (typeof errores === 'object') {
+        Object.values(errores).forEach(msgArray => {
+            const mensajes = Array.isArray(msgArray) ? msgArray : [msgArray];
+            mensajes.forEach(msg => {
+                htmlContent += `<li style="margin-bottom: 6px; font-size: 14px; line-height: 1.4;">${msg}</li>`;
+            });
+        });
+    }
+    
+    htmlContent += '</ul>';
+
+    Swal.fire({
+        icon: 'warning',
+        title: 'Errores de Validación',
+        html: htmlContent,
+        confirmButtonText: 'Entendido',
+        confirmButtonColor: '#ff9800',
+        customClass: {
+            popup: 'animated fadeIn faster'
+        }
+    });
+}
+
+/**
+ * Manejador central de errores HTTP (Tu lógica con handlers)
+ */
+function handleFail(xhr, status, error) {
+    const httpStatus = xhr.status;
+
+    const handlers = {
+        0:   () => mostrarAlerta('Sin conexión', 'No hay conexión con el servidor. Verifique su red.', 'error'),
+        //400: () => mostrarAlerta('Solicitud inválida', xhr.responseJSON?.error || 'Revise los datos enviados', 'warning'),
+        400: () => mostrarErroresValidacion(xhr),
+        401: () => mostrarAlerta('No autorizado', 'Su sesión ha expirado o no tiene permisos', 'error'),
+        403: () => mostrarAlerta('Prohibido', 'No tiene permisos para realizar esta acción', 'error'),
+        404: () => mostrarAlerta('No encontrado', 'El recurso solicitado no existe', 'warning'),
+        409: () => mostrarAlerta('Conflicto', xhr.responseJSON?.message?.[0] || 'El registro ya existe o está en uso', 'warning'),
+        422: () => mostrarErroresValidacion(xhr), // <-- AQUÍ SE DISPARA TU LISTA DE 10 ERRORES
+        500: () => mostrarAlerta('Error interno', 'Ocurrió un problema en el servidor', 'error'),
+        503: () => mostrarAlerta('Servicio no disponible', 'El servidor está en mantenimiento', 'error')
+    };
+
+    // Ejecuta el handler si existe, si no, usa uno genérico
+    const handler = handlers[httpStatus] || (() => {
+        mostrarAlerta('Error inesperado', `Código: ${httpStatus}. ${error || 'Detalles desconocidos'}`, 'error');
+    });
+    
+    handler();
+}
 /* ------------------------------------------------------------- */
 /* ------------------------------------------------------------- */
 /* ------------------------------------------------------------- */
